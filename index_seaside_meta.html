@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Seaside Wellness · Meta Ads Performance · AEVA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    /* AEVA tokens (extracted from design system) */
+    --teal-100:#EAF6F7; --teal-200:#CBE9ED; --teal-300:#A6D8E2; --teal-400:#7FC6D6;
+    --teal-500:#4C9DAD; --teal-600:#3C8896; --teal-700:#2F6D7B; --teal-800:#21505C; --teal-900:#183A44;
+
+    --slate-50:#F5F7FA; --slate-100:#EDF0F5; --slate-150:#D3DBE9; --slate-200:#BFC8D9;
+    --slate-300:#B8C3D6; --slate-400:#8F9BB7; --slate-500:#6C7B97;
+    --slate-600:#5A6A89; --slate-700:#46546E; --slate-800:#3A475F; --slate-900:#1E2A38;
+
+    --amber-100:#FDF3E5; --amber-300:#F0CD98; --amber-500:#E29B32; --amber-700:#B07020;
+    --success-500:#2D9D78;
+    --cream:#FDF3E5; --white:#FFFFFF;
+
+    --bg-app:var(--slate-100);
+    --bg-frosted:rgba(255,255,255,0.7);
+    --bg-surface:var(--white);
+
+    --fg-strong:var(--slate-800);
+    --fg-default:var(--slate-600);
+    --fg-muted:var(--slate-500);
+    --fg-subtle:var(--slate-400);
+
+    --gradient-brand: linear-gradient(180deg, #2F6873 0%, #59C4D9 100%);
+    --gradient-brand-h: linear-gradient(44.71deg, #2F6873 -18.34%, #59C4D9 120.98%);
+
+    --shadow-xs: 2px 2px 4px 0 rgba(96,132,139,0.10);
+    --shadow-sm: 0 2px 8px 0 rgba(96,132,139,0.10);
+    --shadow-md: 0 6px 16px 0 rgba(96,132,139,0.12);
+    --shadow-3d: 0 8px 24px -4px rgba(96,132,139,0.18), 0 2px 6px 0 rgba(214,218,230,1), inset 0 1px 0 0 rgba(255,255,255,0.6);
+
+    --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-xl:20px; --radius-pill:9999px;
+
+    /* Channel / placement colors */
+    --c-meta:var(--teal-500);
+    --c-meta-tint:var(--teal-100);
+    --c-fb:var(--teal-500);
+    --c-ig:var(--slate-900); /* dark blue per brand guidelines */
+    --c-an:var(--slate-300);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{
+    height:100%;overflow:hidden;
+    font-family:"Poppins",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    color:var(--fg-default);
+    -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  }
+  body{
+    background:var(--bg-app);
+    display:grid;grid-template-rows:auto 1fr;
+  }
+
+  /* ─────────────────────────────────────────────── HEADER (brand gradient bar) */
+  header{
+    background:var(--gradient-brand);
+    padding:18px 32px 22px;
+    border-bottom-left-radius:12px;border-bottom-right-radius:12px;
+    display:flex;justify-content:space-between;align-items:center;
+    color:#fff;
+    box-shadow:0 6px 18px -8px rgba(47,104,115,0.35);
+    position:relative;z-index:2;
+  }
+  .brand{display:flex;align-items:center;gap:18px}
+  .aeva-logo{height:28px;width:auto;display:block;filter:brightness(0) invert(1)}
+  .brand-divider{width:1px;height:30px;background:rgba(255,255,255,0.25);flex-shrink:0}
+  .seaside-logo{height:32px;width:auto;display:block;opacity:.95}
+  .title-block{margin-left:6px}
+  .eyebrow{
+    font-size:10px;letter-spacing:1.6px;text-transform:uppercase;
+    font-weight:600;color:rgba(255,255,255,0.82);margin-bottom:4px;
+  }
+  h1{
+    font-weight:600;font-size:18px;line-height:1.1;color:#fff;letter-spacing:-.1px;
+  }
+  h1 em{font-style:normal;font-weight:400;color:rgba(255,255,255,0.78)}
+
+  .cta-row{display:flex;gap:10px;align-items:center}
+  .pill{
+    background:rgba(255,255,255,0.14);
+    border:1px solid rgba(255,255,255,0.22);
+    padding:9px 16px;border-radius:var(--radius-pill);
+    font-size:12px;font-weight:500;color:#fff;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .pill i{font-size:11px;opacity:.85}
+  .pill b{font-weight:600}
+  .btn{
+    padding:10px 18px;border-radius:var(--radius-sm);
+    background:#fff;color:var(--teal-700);
+    font-family:inherit;font-weight:600;font-size:12px;letter-spacing:.1px;
+    border:0;cursor:pointer;
+    display:inline-flex;align-items:center;gap:8px;
+    transition:filter 160ms ease,transform 160ms ease;
+    box-shadow:0 2px 6px rgba(24,58,68,0.18);
+  }
+  .btn:hover{filter:brightness(1.03)}
+  .btn:active{transform:scale(.98)}
+
+  /* ─────────────────────────────────────────────── GRID */
+  main{
+    display:grid;
+    grid-template-columns:repeat(12,1fr);
+    grid-template-rows:repeat(5,1fr);
+    gap:14px;
+    padding:16px 24px 22px;
+    min-height:0;position:relative;z-index:1;
+  }
+
+  /* Base card — frosted white */
+  .tile{
+    background:var(--bg-frosted);
+    border:1px solid var(--white);
+    border-radius:var(--radius-lg);
+    box-shadow:var(--shadow-xs);
+    padding:16px 18px;
+    display:flex;flex-direction:column;
+    transition:transform .25s ease, box-shadow .25s ease;
+    overflow:hidden;position:relative;color:var(--fg-default);
+  }
+  .tile:hover{transform:translateY(-1px);box-shadow:var(--shadow-md)}
+
+  /* Hero tile — brand-gradient feature card */
+  .tile.hero{
+    background:var(--gradient-brand);
+    border:1px solid rgba(255,255,255,0.35);
+    box-shadow:var(--shadow-3d);
+    color:#fff;
+  }
+
+  /* Channel-accented compact cards (left edge accent strip) */
+  .tile.brand-meta::before{
+    content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;
+    background:var(--c-meta);
+  }
+
+  /* Channel chip in card corners */
+  .ch-chip{
+    position:absolute;top:14px;right:14px;
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:9.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;
+    padding:4px 8px;border-radius:var(--radius-pill);
+  }
+  .ch-chip.m{background:var(--c-meta-tint);color:var(--teal-700)}
+  .ch-chip i{font-size:9px}
+
+  /* ─── Grid placement */
+  .t-hero        {grid-column:1 / span 4; grid-row:1 / span 2}
+  .t-top-row     {grid-column:5 / span 8; grid-row:1; display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+  .t-trend       {grid-column:5 / span 8; grid-row:2 / span 2}
+  .t-summary     {grid-column:1 / span 4; grid-row:3 / span 3}
+  .t-cpc         {grid-column:5 / span 2; grid-row:4}
+  .t-cpm         {grid-column:7 / span 2; grid-row:4}
+  .t-imp         {grid-column:5 / span 2; grid-row:5}
+  .t-reach       {grid-column:7 / span 2; grid-row:5}
+  .t-share       {grid-column:9 / span 4; grid-row:4 / span 2}
+
+  /* ─── Typography inside cards */
+  .label{
+    font-size:10px;letter-spacing:1.6px;text-transform:uppercase;
+    font-weight:600;color:var(--fg-muted);
+  }
+  .number{
+    font-weight:600;font-size:38px;letter-spacing:-1px;line-height:1;
+    color:var(--fg-strong);font-feature-settings:"tnum";margin-top:6px;
+  }
+  .number small{font-size:16px;font-weight:500;color:var(--fg-muted)}
+  .caption{margin-top:auto;padding-top:8px;font-size:12px;color:var(--fg-default);font-weight:400;line-height:1.4}
+  .caption b{font-weight:600;color:var(--fg-strong)}
+  .delta{
+    display:inline-flex;align-items:center;gap:4px;
+    font-size:11px;font-weight:600;color:var(--amber-700);
+  }
+
+  /* big-number tiles */
+  .t-meta-leads,.t-lpv,.t-total{display:grid;grid-template-rows:auto 1fr auto;padding-top:18px}
+  .t-meta-leads .number{font-size:56px;letter-spacing:-2px;margin:0;align-self:center;color:var(--teal-600)}
+  .t-lpv .number{font-size:56px;letter-spacing:-2px;margin:0;align-self:center;color:var(--teal-500)}
+  .t-total .number{font-size:38px;letter-spacing:-1px;margin:0;align-self:center}
+  .t-total .number small{font-size:16px}
+
+  /* compact KPI tiles */
+  .compact{display:grid;grid-template-rows:auto 1fr auto;padding-left:22px}
+  .compact .label{font-size:9.5px;letter-spacing:1.4px;align-self:start}
+  .compact .number{font-size:30px;margin:0;align-self:center}
+  .compact.brand-meta .number{color:var(--teal-600)}
+  .compact .caption{font-size:11px;padding-top:0;align-self:end}
+
+  /* ─── Hero internals */
+  .hero-eyebrow{
+    font-size:10px;letter-spacing:1.6px;text-transform:uppercase;
+    font-weight:600;color:rgba(255,255,255,0.82);
+  }
+  .hero-title{
+    font-weight:500;font-size:22px;line-height:1.28;color:#fff;
+    margin-top:8px;letter-spacing:-.2px;
+  }
+  .hero-title em{font-style:normal;font-weight:700;color:#fff}
+  .hero-title em.m{color:#CBEDF4}
+  .hero-title em.w{color:#FDE3B6}
+  .hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
+  .h-stat{
+    background:rgba(255,255,255,0.12);
+    border:1px solid rgba(255,255,255,0.22);
+    border-radius:var(--radius-md);
+    padding:10px 12px;
+  }
+  .h-stat .l{font-size:9px;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,255,255,0.78);font-weight:500}
+  .h-stat .v{font-weight:600;font-size:20px;margin-top:3px;color:#fff;letter-spacing:-.4px;font-feature-settings:"tnum"}
+  .h-stat .s{font-size:10.5px;color:rgba(255,255,255,0.78);font-weight:400;margin-top:2px}
+
+  /* ─── Trend tile */
+  .trend-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+  .trend-head .h-title{font-weight:600;font-size:14px;color:var(--fg-strong);margin-top:3px;letter-spacing:-.1px}
+  .legend-inline{display:flex;gap:14px;font-size:11px;font-weight:500;color:var(--fg-default)}
+  .legend-inline span{display:flex;align-items:center;gap:6px}
+  .legend-inline .dot{width:9px;height:9px;border-radius:50%}
+  .legend-inline .dot.m{background:var(--c-meta)}
+  .legend-inline .dot.lead{background:var(--teal-700)}
+
+  .trend-stack{flex:1;display:grid;grid-template-rows:1.55fr .9fr;gap:6px;min-height:0}
+  .chart-block{position:relative;min-height:0;display:flex;flex-direction:column}
+  .micro-label{
+    font-size:9px;letter-spacing:1.4px;text-transform:uppercase;
+    color:var(--fg-subtle);font-weight:600;margin:2px 0;
+  }
+  .chart-wrap{flex:1;position:relative;min-height:0}
+
+  /* ─── Share donut */
+  .pie-wrap{position:relative;flex:1;min-height:0;margin-top:4px}
+  .pie-center{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none}
+  .pie-center .l{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--fg-subtle);font-weight:600}
+  .pie-center .v{font-weight:700;font-size:22px;color:var(--fg-strong);margin-top:2px;letter-spacing:-.4px}
+  .legend-block{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+  .legend-block .row{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+  .legend-block .row .left{display:flex;align-items:center;gap:8px;color:var(--fg-strong);font-weight:500}
+  .legend-block .row .left .dot{width:10px;height:10px;border-radius:50%}
+  .legend-block .row .v{font-weight:600;color:var(--fg-strong);font-feature-settings:"tnum"}
+  .legend-block .row .pct{color:var(--fg-muted);font-weight:500;margin-left:6px;font-size:11px}
+
+  /* ─── Summary tile — brand-gradient feature card (matches hero) */
+  .t-summary{
+    padding:18px 20px;
+    background:var(--gradient-brand);
+    border:1px solid rgba(255,255,255,0.35);
+    box-shadow:var(--shadow-3d);
+    color:#fff;
+  }
+  .t-summary .label{
+    margin-bottom:8px;color:rgba(255,255,255,0.82);
+  }
+  .summary-title{
+    font-weight:500;font-size:20px;color:#fff;
+    line-height:1.3;margin-bottom:12px;letter-spacing:-.2px;
+  }
+  .summary-title em{font-style:normal;font-weight:700;color:#CBEDF4}
+  .summary-body{font-size:13.5px;line-height:1.65;color:rgba(255,255,255,0.88);font-weight:400;flex:1;min-height:0}
+  .summary-body p + p{margin-top:10px}
+  .summary-body b{font-weight:600;color:#fff}
+  .tag-m{
+    display:inline-flex;align-items:center;gap:4px;
+    background:rgba(203,237,244,0.18);color:#CBEDF4;
+    padding:1px 7px;border-radius:var(--radius-pill);
+    font-weight:600;font-size:11.5px;
+  }
+  .tag-w{
+    display:inline-flex;align-items:center;gap:4px;
+    background:rgba(30,42,56,0.40);color:#D8E4F2;
+    padding:1px 7px;border-radius:var(--radius-pill);
+    font-weight:600;font-size:11.5px;
+  }
+  .tag-m i,.tag-w i{font-size:9px}
+
+  /* ─────────────────────────────────────────────── RESPONSIVE */
+  @media (max-width:1280px){
+    main{padding:14px 16px 18px;gap:12px}
+    header{padding:16px 20px}
+    .number{font-size:32px}
+    .t-meta-leads .number,.t-lpv .number{font-size:46px}
+    .t-total .number{font-size:30px}
+    .summary-title{font-size:18px}
+    .summary-body{font-size:12.5px;line-height:1.55}
+    .hero-title{font-size:19px}
+    .h-stat .v{font-size:18px}
+  }
+
+  /* ── Tablet / small laptop: release the fixed viewport, let it scroll */
+  @media (max-width:1024px){
+    html,body{height:auto;overflow:auto}
+    body{display:block}
+
+    header{
+      padding:14px 18px;
+      flex-wrap:wrap;gap:14px;
+      border-radius:0 0 12px 12px;
+    }
+    .brand{flex-wrap:wrap;gap:14px}
+    .cta-row{flex-wrap:wrap}
+
+    main{
+      grid-template-columns:repeat(6,1fr);
+      grid-template-rows:none;
+      grid-auto-rows:minmax(160px,auto);
+      padding:14px 16px 20px;
+    }
+    .t-hero       {grid-column:1 / span 6;grid-row:auto;min-height:280px}
+    .t-top-row    {grid-column:1 / span 6;grid-row:auto;grid-template-columns:repeat(3,1fr)}
+    .t-trend      {grid-column:1 / span 6;grid-row:auto;min-height:420px}
+    .t-summary    {grid-column:1 / span 6;grid-row:auto;min-height:320px}
+    .t-cpc        {grid-column:1 / span 3;grid-row:auto}
+    .t-cpm        {grid-column:4 / span 3;grid-row:auto}
+    .t-imp        {grid-column:1 / span 3;grid-row:auto}
+    .t-reach      {grid-column:4 / span 3;grid-row:auto}
+    .t-share      {grid-column:1 / span 6;grid-row:auto;min-height:340px}
+
+    .hero-stats{grid-template-columns:repeat(4,1fr)}
+  }
+
+  /* ── Mobile: single-column stack, smaller chrome */
+  @media (max-width:640px){
+    header{
+      padding:14px 16px;
+      flex-direction:column;align-items:flex-start;
+      border-radius:0 0 10px 10px;
+    }
+    .brand{gap:10px;width:100%}
+    .aeva-logo{height:24px}
+    .seaside-logo{height:26px}
+    .brand-divider{height:24px}
+    .title-block{margin-left:0;flex-basis:100%}
+    h1{font-size:15px;line-height:1.2}
+    .eyebrow{font-size:9px;letter-spacing:1.4px}
+    .cta-row{width:100%;justify-content:space-between;gap:8px}
+    .pill{padding:7px 12px;font-size:11px}
+    .btn{padding:9px 14px;font-size:11px}
+
+    main{
+      grid-template-columns:1fr;
+      gap:12px;
+      padding:12px 12px 18px;
+      grid-auto-rows:auto;
+    }
+    .tile{padding:14px 14px;border-radius:14px}
+
+    .t-hero,.t-top-row,.t-trend,.t-summary,
+    .t-cpc,.t-cpm,.t-imp,.t-reach,.t-share{
+      grid-column:1 / -1;min-height:0;
+    }
+    .t-hero{min-height:auto}
+    .t-trend{min-height:380px}
+    .t-share{min-height:300px}
+
+    .t-top-row{
+      grid-template-columns:1fr;gap:12px;
+    }
+
+    .hero-title{font-size:17px;line-height:1.32}
+    .hero-stats{grid-template-columns:1fr 1fr;gap:8px}
+    .h-stat{padding:9px 10px}
+    .h-stat .v{font-size:17px}
+    .h-stat .s{font-size:10px}
+
+    .t-meta-leads,.t-lpv{padding-top:16px}
+    .t-meta-leads .number,.t-lpv .number{font-size:42px;letter-spacing:-1.5px}
+    .t-total .number{font-size:28px}
+    .t-total .number small{font-size:14px}
+
+    .ch-chip{top:12px;right:12px;font-size:9px;padding:3px 7px}
+
+    .compact{padding-left:18px;padding-top:14px;padding-bottom:14px}
+    .compact .number{font-size:26px}
+
+    .t-summary{padding:16px 16px}
+    .summary-title{font-size:17px;margin-bottom:10px}
+    .summary-body{font-size:13px;line-height:1.6}
+
+    .trend-head{flex-direction:column;gap:8px;margin-bottom:8px}
+    .legend-inline{font-size:10.5px;gap:12px}
+    .trend-stack{grid-template-rows:1.4fr 1fr;gap:8px}
+
+    .legend-block .row{font-size:11.5px}
+    .pie-center .v{font-size:20px}
+  }
+
+  /* Very narrow phones */
+  @media (max-width:380px){
+    h1{font-size:14px}
+    .pill{font-size:10.5px;padding:6px 10px}
+    .btn{font-size:10.5px;padding:8px 12px}
+    .hero-title{font-size:16px}
+    .summary-title{font-size:16px}
+    .t-meta-leads .number,.t-lpv .number{font-size:38px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img class="aeva-logo" src="images/Aeva-logo.svg" alt="AEVA">
+    <span class="brand-divider" aria-hidden="true"></span>
+    <img class="seaside-logo" src="images/seaside.png" alt="Seaside Wellness">
+    <div class="title-block">
+      <div class="eyebrow">performance hub</div>
+      <h1>Exomind campaign to date · <em>Meta Ads overview</em></h1>
+    </div>
+  </div>
+  <div class="cta-row">
+    <div class="pill"><i class="far fa-calendar"></i>May 7 → Jun 9 · <b>2026</b></div>
+    <button class="btn"><i class="fas fa-arrow-down-to-bracket"></i>Export Report</button>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <div class="tile hero t-hero">
+    <div class="hero-eyebrow">headline · full campaign · since may 7</div>
+    <div class="hero-title"><em class="m">Meta</em> drove <em>22 website leads</em> at <em>$77.37</em> from <em>$1,702</em> across the full Exomind campaign.</div>
+    <div class="hero-stats">
+      <div class="h-stat"><div class="l">Total spend</div><div class="v">$1,702</div><div class="s">Exomind campaign</div></div>
+      <div class="h-stat"><div class="l">Website leads</div><div class="v">22</div><div class="s">$77.37 per lead</div></div>
+      <div class="h-stat"><div class="l">Link clicks</div><div class="v">410</div><div class="s">2.56% link CTR</div></div>
+      <div class="h-stat"><div class="l">Reach</div><div class="v">7,658</div><div class="s">frequency 2.09</div></div>
+    </div>
+  </div>
+
+  <!-- Top row -->
+  <div class="t-top-row">
+    <div class="tile t-meta-leads">
+      <div class="ch-chip m"><i class="fab fa-meta"></i>Meta</div>
+      <div class="label">Website leads</div>
+      <div class="number">22</div>
+      <div class="caption">Cost / lead · <b>$77.37</b></div>
+    </div>
+    <div class="tile t-lpv">
+      <div class="ch-chip m"><i class="fab fa-meta"></i>Meta</div>
+      <div class="label">Landing page views</div>
+      <div class="number">290</div>
+      <div class="caption">Cost / view · <b>$5.87</b> · 70.7% of link clicks</div>
+    </div>
+    <div class="tile t-total">
+      <div class="label">Total spend</div>
+      <div class="number">$1,702<small>.16</small></div>
+      <div class="caption">Campaign to date · since <b>May 7, 2026</b></div>
+    </div>
+  </div>
+
+  <!-- TREND -->
+  <div class="tile t-trend">
+    <div class="trend-head">
+      <div>
+        <div class="label">Daily trend</div>
+        <div class="h-title">Spend & website leads · May 7 → Jun 9</div>
+      </div>
+      <div class="legend-inline">
+        <span><span class="dot m"></span>Spend</span>
+        <span><span class="dot lead"></span>Leads</span>
+      </div>
+    </div>
+    <div class="trend-stack">
+      <div class="chart-block">
+        <div class="micro-label">Daily spend · USD</div>
+        <div class="chart-wrap"><canvas id="spendChart"></canvas></div>
+      </div>
+      <div class="chart-block">
+        <div class="micro-label">Daily website leads</div>
+        <div class="chart-wrap"><canvas id="leadChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="tile t-summary">
+    <div class="label">Executive summary</div>
+    <div class="summary-title">Facebook carries the campaign — <em>a clean funnel</em> with lead flow concentrated in week one.</div>
+    <div class="summary-body">
+      <p>Since launching on <b>May 7</b>, the <b>Exomind lead campaign</b> has invested <b>$1,702</b>, generating <b>16.0K impressions</b> across <b>7,658 people</b> (frequency 2.09) and <b>22 website leads</b> at <b>$77.37</b> each. The funnel converts cleanly: <b>70.7%</b> of the 410 link clicks became landing page views, and <b>7.6%</b> of those views became leads.</p>
+      <p><span class="tag-m"><i class="fab fa-facebook"></i>Facebook</span> carried <b>86.6%</b> of spend and delivered <b>19 of 22 leads</b>; <span class="tag-w"><i class="fab fa-instagram"></i>Instagram</span> took <b>12.6%</b> and added <b>3</b>. Lead flow was strongest in the opening stretch — <b>9 leads</b> in the first 7 delivery days — then settled to a slower but steady pace, suggesting a creative refresh could re-energize volume as the audience matures.</p>
+    </div>
+  </div>
+
+  <!-- COMPACT KPIs (all Meta) -->
+  <div class="tile brand-meta compact t-cpc">
+    <div class="label">Meta · Cost / lead</div>
+    <div class="number">$77.37</div>
+    <div class="caption">22 leads · campaign to date</div>
+  </div>
+  <div class="tile brand-meta compact t-imp">
+    <div class="label">Meta · Impressions</div>
+    <div class="number">16.0<small>K</small></div>
+    <div class="caption">Link CTR · <b>2.56%</b></div>
+  </div>
+  <div class="tile brand-meta compact t-cpm">
+    <div class="label">Meta · CPM</div>
+    <div class="number">$106.13</div>
+    <div class="caption">Cost per 1K impressions</div>
+  </div>
+  <div class="tile brand-meta compact t-reach">
+    <div class="label">Meta · Reach</div>
+    <div class="number">7.7<small>K</small></div>
+    <div class="caption">Frequency · <b>2.09</b></div>
+  </div>
+
+  <!-- SHARE -->
+  <div class="tile t-share">
+    <div class="label">Spend by placement</div>
+    <div class="pie-wrap">
+      <canvas id="pie"></canvas>
+      <div class="pie-center"><div><div class="l">Total</div><div class="v">$1,702</div></div></div>
+    </div>
+    <div class="legend-block">
+      <div class="row">
+        <div class="left"><span class="dot" style="background:var(--c-fb)"></span>Facebook</div>
+        <div><span class="v">$1,474.54</span><span class="pct">86.6%</span></div>
+      </div>
+      <div class="row">
+        <div class="left"><span class="dot" style="background:var(--c-ig)"></span>Instagram</div>
+        <div><span class="v">$214.36</span><span class="pct">12.6%</span></div>
+      </div>
+      <div class="row">
+        <div class="left"><span class="dot" style="background:var(--c-an)"></span>Audience Network & other</div>
+        <div><span class="v">$13.26</span><span class="pct">0.8%</span></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const dates=["05-08","05-09","05-10","05-11","05-12","05-13","05-14","05-15","05-16","05-17","05-18","05-19","05-20","05-21","05-22","05-23","05-24","05-25","05-26","05-27","05-28","05-29","05-30","05-31","06-01","06-02","06-03","06-04","06-05","06-06","06-07","06-08","06-09"];
+const mCost=[78.17,49.29,63.67,64.72,52.81,60.59,58.09,29.4,19.77,64.92,63.31,44.95,66.47,40.88,31.15,37.57,67.34,58.89,50.6,53.51,44.17,43.41,31.89,68.19,43.84,58.86,50.47,47.28,45.47,35.4,64.59,51.47,61.02];
+const mLeads=[1,1,2,3,0,1,1,0,0,2,1,1,0,0,0,0,1,2,1,2,0,0,0,0,0,0,0,0,1,1,0,1,0];
+
+const C_M='#4C9DAD';     // teal-500
+const C_LEAD='#2F6D7B';  // teal-700
+const C_IG='#1E2A38';    // slate-900 dark blue (brand)
+const C_AN='#B8C3D6';    // slate-300
+const TXT='#8F9BB7';     // slate-400 (axis text)
+const GRID='rgba(143,155,183,0.18)';
+
+Chart.defaults.font.family='Poppins';
+Chart.defaults.color=TXT;
+Chart.defaults.font.weight='500';
+
+new Chart(document.getElementById('spendChart'),{
+  type:'line',
+  data:{labels:dates,datasets:[
+    {label:'Spend',data:mCost,borderColor:C_M,backgroundColor:'rgba(76,157,173,0.16)',fill:true,tension:.4,borderWidth:2,pointRadius:0,pointHoverRadius:5}
+  ]},
+  options:{
+    maintainAspectRatio:false,responsive:true,
+    interaction:{intersect:false,mode:'index'},
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{grid:{display:false},border:{display:false},ticks:{color:TXT,font:{size:9,weight:'500'},maxRotation:0,autoSkipPadding:14}},
+      y:{grid:{color:GRID},border:{display:false},ticks:{color:TXT,font:{size:9},callback:v=>'$'+v}}
+    }
+  }
+});
+
+new Chart(document.getElementById('leadChart'),{
+  type:'bar',
+  data:{labels:dates,datasets:[
+    {label:'Website leads',data:mLeads,backgroundColor:C_LEAD,borderRadius:3,barPercentage:.92,categoryPercentage:.94}
+  ]},
+  options:{
+    maintainAspectRatio:false,responsive:true,
+    interaction:{intersect:false,mode:'index'},
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{grid:{display:false},border:{display:false},ticks:{display:false}},
+      y:{grid:{color:GRID},border:{display:false},ticks:{color:TXT,font:{size:9},stepSize:1}}
+    }
+  }
+});
+
+new Chart(document.getElementById('pie'),{
+  type:'doughnut',
+  data:{labels:['Facebook','Instagram','Audience Network & other'],datasets:[{
+    data:[1474.54,214.36,13.26],
+    backgroundColor:[C_M,C_IG,C_AN],
+    borderColor:'#fff',borderWidth:3,hoverOffset:6
+  }]},
+  options:{maintainAspectRatio:false,responsive:true,cutout:'72%',plugins:{legend:{display:false}}}
+});
+</script>
+</body>
+</html>
